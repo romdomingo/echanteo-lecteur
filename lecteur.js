@@ -2,9 +2,12 @@
 const $ = s => document.querySelector(s), v = $('#v'), toile = document.createElement('canvas'), cx = toile.getContext('2d', { willReadFrequently: true });
 const dire = t => { $('#msg').textContent = t || ''; $('#msg').hidden = !t; };
 const el = (b, t) => { const x = document.createElement(b); x.textContent = t; return x; };
-const montrer = texte => {
+const clair = t => decodeURIComponent(t.replace(/\+/g, ' '));
+const montrer = brut => {
+  let texte = brut; if (/^https:\/\/[^#\s]+#./.test(brut)) try { texte = clair(brut.slice(brut.indexOf('#') + 1)); } catch { /* lien quelconque : affiché tel quel */ }
   const L = texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean), f = $('#fiche'), dl = el('dl', ''), titre = [], M = [['MS ', 'MS'], ['Date ', 'Date'], ['Lot ', 'Lot'], ['Contact : ', 'Contact']];
   const connu = L.length > 1 && L.slice(1).some(l => M.some(m => l.startsWith(m[0])));
+  if (!connu) texte = brut;
   if (!connu) f.replaceChildren(el('h2', 'Texte du QR code'), el('p', texte));       // pas une étiquette Echanteo : texte affiché tel quel, jamais ouvert
   else {
     L.slice(1).forEach(l => { const m = M.find(x => l.startsWith(x[0])); if (m) dl.append(el('dt', m[1]), el('dd', l.slice(m[0].length))); else titre.push(l); });
@@ -39,7 +42,7 @@ $('#photo').onchange = e => {
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden) arreter(); });
 /* Lien avec les infos après le # : elles restent dans le téléphone, un # n'est jamais transmis au serveur. */
-const lien = () => { if (location.hash.length > 1) try { montrer(decodeURIComponent(location.hash.slice(1))); } catch { dire('Ce lien est incomplet.'); } };
+const lien = () => { if (location.hash.length > 1) try { montrer(clair(location.hash.slice(1))); } catch { dire('Ce lien est incomplet.'); } };
 addEventListener('hashchange', lien); lien();
 const installe = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
