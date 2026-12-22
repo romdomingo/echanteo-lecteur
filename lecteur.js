@@ -5,7 +5,7 @@ const el = (b, t) => { const x = document.createElement(b); x.textContent = t; r
 const clair = t => decodeURIComponent(t.replace(/\+/g, ' '));
 const montrer = brut => {
   let texte = brut; if (/^https:\/\/[^#\s]+#./.test(brut)) try { texte = clair(brut.slice(brut.indexOf('#') + 1)); } catch { /* lien quelconque : affiché tel quel */ }
-  const L = texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean), f = $('#fiche'), dl = el('dl', ''), titre = [], M = [['MS ', 'MS'], ['Date ', 'Date'], ['Lot ', 'Lot'], ['Récolte ', 'Récolte'], ['Lieu ', 'Lieu'], ['Projet ', 'Projet'], ['Projets ', 'Projets'], ['Contact : ', 'Contact']];
+  const L = texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean), f = $('#fiche'), dl = el('dl', ''), titre = [], M = [['MS ', 'MS'], ['Date ', 'Date'], ['Lot ', 'Lot'], ['Récolte ', 'Récolte'], ['R ', 'Récolte'], ['Lieu ', 'Lieu'], ['Projet ', 'Projet'], ['Projets ', 'Projets'], ['Contact : ', 'Contact']];
   const connu = L.length > 1 && L.slice(1).some(l => M.some(m => l.startsWith(m[0])));
   if (!connu) texte = brut;
   if (!connu) f.replaceChildren(el('h2', 'Texte du QR code'), el('p', texte));       // pas une étiquette Echanteo : texte affiché tel quel, jamais ouvert
@@ -26,9 +26,11 @@ const scanner = async () => {
     if (n != essai) return s.getTracks().forEach(t => t.stop());
     flux = s; v.srcObject = s; $('#cam').hidden = $('#stop').hidden = false; $('#scan').hidden = true; await v.play();
   } catch (e) { if (n == essai) { arreter(); dire(e.name == 'NotAllowedError' ? 'L\'accès à l\'appareil photo est refusé. Autorisez-le dans les réglages du téléphone, ou utilisez « Lire une photo ».' : 'L\'appareil photo ne démarre pas. Utilisez « Lire une photo ».'); } return; }
+  let pair = 0;
   const tour = () => {
     if (n != essai) return;
-    if (v.readyState >= 2 && v.videoWidth) { const c = Math.min(v.videoWidth, v.videoHeight), t = Math.min(c, 900); toile.width = toile.height = t; cx.drawImage(v, (v.videoWidth - c) / 2, (v.videoHeight - c) / 2, c, c, 0, 0, t, t); const r = jsQR(cx.getImageData(0, 0, t, t).data, t, t); if (r && r.data) { arreter(); return montrer(r.data); } }
+    if (v.readyState >= 2 && v.videoWidth) { const m = Math.min(v.videoWidth, v.videoHeight), c = Math.round(pair++ % 2 ? m : m * .68), t = Math.min(c, 900);       // une image sur deux : seulement le cadre, sans réduction, pour les petits QR
+      toile.width = toile.height = t; cx.drawImage(v, (v.videoWidth - c) / 2, (v.videoHeight - c) / 2, c, c, 0, 0, t, t); const r = jsQR(cx.getImageData(0, 0, t, t).data, t, t); if (r && r.data) { arreter(); return montrer(r.data); } }
     setTimeout(tour, 120);
   };
   tour();
