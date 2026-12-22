@@ -5,7 +5,7 @@ const el = (b, t) => { const x = document.createElement(b); x.textContent = t; r
 const clair = t => decodeURIComponent(t.replace(/\+/g, ' '));
 const montrer = brut => {
   let texte = brut; if (/^https:\/\/[^#\s]+#./.test(brut)) try { texte = clair(brut.slice(brut.indexOf('#') + 1)); } catch { /* lien quelconque : affiché tel quel */ }
-  const L = texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean), f = $('#fiche'), dl = el('dl', ''), titre = [], M = [['MS ', 'MS'], ['Date ', 'Date'], ['Lot ', 'Lot'], ['Projet ', 'Projet'], ['Projets ', 'Projets'], ['Contact : ', 'Contact']];
+  const L = texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean), f = $('#fiche'), dl = el('dl', ''), titre = [], M = [['MS ', 'MS'], ['Date ', 'Date'], ['Lot ', 'Lot'], ['Récolte ', 'Récolte'], ['Lieu ', 'Lieu'], ['Projet ', 'Projet'], ['Projets ', 'Projets'], ['Contact : ', 'Contact']];
   const connu = L.length > 1 && L.slice(1).some(l => M.some(m => l.startsWith(m[0])));
   if (!connu) texte = brut;
   if (!connu) f.replaceChildren(el('h2', 'Texte du QR code'), el('p', texte));       // pas une étiquette Echanteo : texte affiché tel quel, jamais ouvert
