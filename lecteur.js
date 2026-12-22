@@ -5,7 +5,7 @@ const el = (b, t) => { const x = document.createElement(b); x.textContent = t; r
 const clair = t => decodeURIComponent(t.replace(/\+/g, ' '));
 const montrer = brut => {
   let texte = brut; if (/^https:\/\/[^#\s]+#./.test(brut)) try { texte = clair(brut.slice(brut.indexOf('#') + 1)); } catch { /* lien quelconque : affiché tel quel */ }
-  const L = texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean), f = $('#fiche'), dl = el('dl', ''), titre = [], M = [['MS ', 'MS'], ['Date ', 'Date'], ['Lot ', 'Lot'], ['Contact : ', 'Contact']];
+  const L = texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean), f = $('#fiche'), dl = el('dl', ''), titre = [], M = [['MS ', 'MS'], ['Date ', 'Date'], ['Lot ', 'Lot'], ['Projet ', 'Projet'], ['Projets ', 'Projets'], ['Contact : ', 'Contact']];
   const connu = L.length > 1 && L.slice(1).some(l => M.some(m => l.startsWith(m[0])));
   if (!connu) texte = brut;
   if (!connu) f.replaceChildren(el('h2', 'Texte du QR code'), el('p', texte));       // pas une étiquette Echanteo : texte affiché tel quel, jamais ouvert
@@ -45,6 +45,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) arret
 const lien = () => { if (location.hash.length > 1) try { montrer(clair(location.hash.slice(1))); } catch { dire('Ce lien est incomplet.'); } };
 addEventListener('hashchange', lien); lien();
 const installe = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+/* Nouvelle version reçue : la page se recharge seule (sauf pendant un scan) */
+if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!flux) location.reload(); }, { once: true });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => {
   $('#etat').textContent = 'Prêt : fonctionne sans internet.';
   if (!installe) $('#aide').textContent = /iPhone|iPad/.test(navigator.userAgent) ? 'Pour la garder : bouton Partager de Safari, puis « Sur l\'écran d\'accueil ». Ouvrez-la une fois depuis cette icône avant de couper internet.' : 'Pour la garder : menu du navigateur, puis « Ajouter à l\'écran d\'accueil ».';
